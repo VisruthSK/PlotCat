@@ -246,6 +246,10 @@ try {
   assert.ok(recoloured.score < 1);
   assert.deepEqual(recoloured.differences, ['Points: colors or line styles differ']);
 
+  const glyphs = word => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><g id="headline"><!-- ${word} --><g><path d="M 1 1 L 2 2" style="fill: black"/></g></g></svg>`;
+  const retitled = await page.evaluate(([a, b]) => window.compareSvg(a, b), [glyphs('Speed'), glyphs('Time')]);
+  assert.deepEqual(retitled.differences, ['Missing text: "Speed"', 'Unexpected text: "Time"']);
+
   await load();
   const feedback = await page.evaluate(async () => {
     const root = document.querySelector('.plotcat');

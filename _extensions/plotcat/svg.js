@@ -38,7 +38,7 @@ function sanitizeDoc(doc) {
   const comments = [];
   while (walker.nextNode()) comments.push(walker.currentNode);
   comments.forEach(node => {
-    if (node.parentElement?.id.startsWith('text_')) node.parentElement.setAttribute('data-plotcat-text', node.textContent.trim());
+    if (node.parentElement?.localName === 'g') node.parentElement.setAttribute('data-plotcat-text', node.textContent.trim());
     node.remove();
   });
 }
