@@ -3,6 +3,7 @@ local engines_in_use = {}
 local validation_errors = {}
 local validation_error_set = {}
 local exercise_counter = 0
+local warned_unsupported = false
 
 local function fail(message)
   local full_message = "PlotCat: " .. message
@@ -22,7 +23,7 @@ local ENGINE_MAP = {
 
 local function engine_of(block)
   local raw = block.classes[1]
-  local engine = raw and ENGINE_MAP[raw]
+  local engine = raw and ENGINE_MAP[(raw:gsub("^{(.*)}$", "%1"))]
   if engine then
     return engine
   end
@@ -34,7 +35,6 @@ local ATTR_SPEC = {
   ["svg-geometry"] = {"svg", "geometry"},
   ["svg-text"] = {"svg", "text"},
   ["svg-style"] = {"svg", "style"},
-  ["svg-frame"] = {"svg", "frame"},
   ["plotly-trace"] = {"plotly", "trace"},
   ["plotly-data"] = {"plotly", "data"},
   ["plotly-style"] = {"plotly", "style"},
@@ -46,7 +46,7 @@ local ATTR_SPEC = {
 }
 
 local DEFAULT_WEIGHTS = {
-  svg = {geometry = 0.6, text = 0.2, style = 0.2, frame = 0},
+  svg = {geometry = 0.6, text = 0.2, style = 0.2},
   plotly = {trace = 0.3, data = 0.4, style = 0.2, layout = 0.1}
 }
 
@@ -157,7 +157,7 @@ local function parse_attributes(attrs, yaml_meta)
     end
   end
 
-  local svg_sum = weights.svg.geometry + weights.svg.text + weights.svg.style + weights.svg.frame
+  local svg_sum = weights.svg.geometry + weights.svg.text + weights.svg.style
   if math.abs(svg_sum - 1.0) > 1e-3 then
     fail("SVG weights must sum to 1.0, got " .. string.format("%.4g", svg_sum))
   end
@@ -240,7 +240,9 @@ end
 
 local function read_chunk(element)
   if element.t == "CodeBlock" then
-    return { block = element, produced_output = false }
+    local block = element:clone()
+    while block.text:match("^#|") do block.text = block.text:gsub("^[^\n]*\n?", "") end
+    return { block = block, produced_output = false }
   end
   if element.t ~= "Div" or not element.classes:includes("cell") then return nil end
   local pieces, engine, produced_output = {}, nil, false
@@ -275,6 +277,19 @@ local function read_exercise(div, id)
   return chunks, setups
 end
 
+local function static_notice(heading)
+  if not warned_unsupported then
+    quarto.log.warning("PlotCat is not supported in non-HTML output; exercises are replaced with a notice.")
+    warned_unsupported = true
+  end
+  local meta = quarto.metadata.get("plotcat") or {}
+  local title = heading or (meta.heading and pandoc.utils.stringify(meta.heading)) or "Recreate this plot"
+  return pandoc.Div({
+    pandoc.Para({pandoc.Strong({pandoc.Str(title)})}),
+    pandoc.Para({pandoc.Str("This exercise is interactive. Open the HTML version of this document to complete it.")})
+  })
+end
+
 function Div(div)
   if not div.classes:includes("plotcat") then return nil end
   for key, _ in pairs(div.attributes) do
@@ -290,7 +305,7 @@ function Div(div)
 
   local chunks, setups = read_exercise(div, id)
 
-  if #chunks == 0 then fail("'" .. id .. "' needs one target chunk"); return nil end
+  if #chunks == 0 then fail("'" .. id .. "' needs one target chunk; live-revealjs and live-dashboard hide {r} and {python} code, so set execute: echo: true"); return nil end
   if #chunks > 2 then fail("'" .. id .. "' has more than two executable chunks"); return nil end
   local engine = engine_of(chunks[1].block)
   if not engine then return nil end
@@ -302,9 +317,9 @@ function Div(div)
   if setup and engine_of(setup.block) ~= engine then fail("'" .. id .. "' mixes engines"); return nil end
   if setup and setup.produced_output then fail("'" .. id .. "' setup chunk executed; add #| eval: false to the setup chunk"); return nil end
 
-  if not quarto.doc.is_format("html") then return nil end
+  if not quarto.doc.is_format("html") then return static_notice(div.attributes["plotcat-heading"]) end
   if not quarto.metadata.get("ojs-engine") then
-    fail("PlotCat requires format: live-html (add `format: live-html` and install Quarto Live)")
+    fail("PlotCat requires format: live-html, live-revealjs, or live-dashboard (install Quarto Live)")
     return nil
   end
 

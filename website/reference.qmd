@@ -191,7 +191,6 @@ plotcat:
 | `svg-geometry` | 0.6 | Position and size of drawn marks, relative to the plot panel |
 | `svg-text` | 0.2 | Text content, with numbers and words scored separately |
 | `svg-style` | 0.2 | Fill, stroke, opacity, line width and dashes |
-| `svg-frame` | 0 | Aspect ratio (pass or fail) |
 
 PlotCat measures each plot as the browser draws it. It groups marks by type
 and marker shape, then averages the group scores with the worst one, so a

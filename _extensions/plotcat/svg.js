@@ -197,11 +197,7 @@ function measureFeatures(source) {
         if (mark) marks.push(mark);
       }
     }
-    return {
-      marks,
-      text: text.map(cleanText).filter(Boolean),
-      aspect: width / height
-    };
+    return { marks, text: text.map(cleanText).filter(Boolean) };
   } finally {
     host.remove();
   }
@@ -297,7 +293,7 @@ function listTexts(label, values) {
   return [`${label}: ${listed}${rest > 0 ? ` and ${rest} more` : ''}`];
 }
 
-function describeDifferences(target, student, geometry, style, framed) {
+function describeDifferences(target, student, geometry, style) {
   return [...new Set([
     ...geometry.filter(group => group.score < 1).map(({ tag, shared, wanted, drawn }) => {
       const extra = drawn - shared;
@@ -307,21 +303,18 @@ function describeDifferences(target, student, geometry, style, framed) {
     ...style.filter(group => group.comparable && group.score < 1).map(({ tag }) =>
       tag === 'background' ? 'Background color differs' : `${markNames[tag]}: colors or line styles differ`),
     ...listTexts('Missing text', missingFrom(target.text, student.text)),
-    ...listTexts('Unexpected text', missingFrom(student.text, target.text)),
-    ...(framed ? [] : ['Aspect ratio differs'])
+    ...listTexts('Unexpected text', missingFrom(student.text, target.text))
   ])];
 }
 
 export function compareSvgFeatures(target, student, weights) {
   const geometry = compareGeometry(target.marks, student.marks);
   const style = compareStyle(target.marks, student.marks);
-  const framed = Math.abs(target.aspect - student.aspect) / Math.max(target.aspect, student.aspect) <= 0.01;
   const rawScore = meanWithWorst(geometry.map(group => group.score)) * weights.geometry
     + compareText(target.text, student.text) * weights.text
-    + meanWithWorst(style.map(group => group.score)) * weights.style
-    + Number(framed) * weights.frame;
+    + meanWithWorst(style.map(group => group.score)) * weights.style;
   return {
     score: Math.round(rawScore * 1e6) / 1e6,
-    differences: describeDifferences(target, student, geometry, style, framed || !weights.frame)
+    differences: describeDifferences(target, student, geometry, style)
   };
 }

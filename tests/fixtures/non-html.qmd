@@ -7,6 +7,25 @@ filters:
 ::: {.plotcat id="static"}
 ```{r}
 #| eval: false
-plot(cars)
+plot(secret_target)
+```
+
+```{r}
+#| eval: false
+secret_starter
+```
+
+::: {.setup}
+```{r}
+#| eval: false
+secret_setup <- 1
+```
+:::
+:::
+
+::: {.plotcat id="second"}
+```{r}
+#| eval: false
+secret_target
 ```
 :::

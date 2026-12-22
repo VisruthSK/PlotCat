@@ -187,7 +187,7 @@ try {
   }
 
   const comparison = await page.evaluate(() => {
-    const weights = { geometry: 0.6, text: 0.15, style: 0.1, frame: 0.15 };
+    const weights = { geometry: 0.6, text: 0.2, style: 0.2 };
     window.compareSvg = (a, b) => window.plotcatSvg.compareSvgFeatures(
       window.plotcatSvg.prepareSvg(a, 'target').features,
       window.plotcatSvg.prepareSvg(b, 'student').features,

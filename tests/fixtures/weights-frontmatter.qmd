@@ -8,10 +8,9 @@ plotcat:
     height: 6
   weights:
     svg:
-      geometry: 0.75
+      geometry: 0.9
       text: 0.1
       style: 0
-      frame: 0.15
 ---
 
 ::: {.plotcat id="fm-weights"}

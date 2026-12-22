@@ -4,7 +4,7 @@
 
 ### Breaking
 
-- Default SVG weights are now geometry 0.6, text 0.2, style 0.2, frame 0. Check any partial overrides still sum to 1.
+- Default SVG weights are now geometry 0.6, text 0.2, style 0.2, and `svg-frame` is gone. Overrides must still sum to 1.
 - Unknown `plotcat` options and unknown Divs inside `.plotcat` fail the render.
 - License is now GPL-3.0-or-later.
 
@@ -19,4 +19,6 @@
 
 ### Fixed
 
+- `{webr}` and `{pyodide}` chunks work with `engine: markdown`.
+- Non-HTML output no longer prints the target, setup, or starter code.
 - SVG scoring now sees CSS colors, matplotlib markers, and matplotlib text.

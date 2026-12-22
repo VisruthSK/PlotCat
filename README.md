@@ -15,7 +15,19 @@ inspection.
 
 ## Requirements
 
-`PlotCat` publishes interactive HTML only. Its browser runtimes need
+`PlotCat` exercises work in interactive HTML only. Other formats show a
+short notice in place of each exercise, without any of its code, and the
+render warns once. Use `live-html`, `live-revealjs`, or
+`live-dashboard`.
+
+Reveal and dashboard formats hide code by default, which also removes
+`{r}` and `{python}` chunks before `PlotCat` can read them. Set this in
+those documents:
+
+``` yaml
+execute:
+  echo: true
+``` Its browser runtimes need
 network access on first use and package availability in WebR or Pyodide.
 The included examples cover base R, `ggplot2`, `tinyplot`, `lattice`,
 `matplotlib`, `plotnine`, `seaborn`, and `Plotly`.
@@ -215,7 +227,6 @@ plotcat:
 | `svg-geometry` | 0.6 | Position and size of drawn marks |
 | `svg-text` | 0.2 | Text content, with numbers and words scored separately |
 | `svg-style` | 0.2 | Fill, stroke, opacity, line width and dashes |
-| `svg-frame` | 0 | Aspect ratio |
 
 Raise `svg-text` when axis labels matter more in a scatter exercise.
 Raise `svg-geometry` when missing bars should reduce a bar-chart score.
@@ -242,7 +253,7 @@ missing or extra array entries reduce the score.
 ```
 
 The final score sums each category multiplied by its top-level weight:
-`geometry * svg-geometry + text * svg-text + style * svg-style + frame * svg-frame`.
+`geometry * svg-geometry + text * svg-text + style * svg-style`.
 
 ### Dimensions
 
