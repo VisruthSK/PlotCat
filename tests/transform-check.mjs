@@ -142,6 +142,9 @@ try {
   assert.doesNotMatch(twoHtml, /cdnjs\.cloudflare\.com\/ajax\/libs\/codemirror/);
   assert.doesNotMatch(twoHtml, /main = "Target title"/);
 
+  const version = readFileSync(resolve('_extensions/plotcat/_extension.yml'), 'utf8').match(/^version: (\S+)/m)[1];
+  assert.ok(html.includes(`plotcat-${version}/plotcat.js`), 'asset folder must carry the extension version');
+
   const setupHtml = readGenerated('setup-feedback.qmd');
   assert.equal(atob(setupHtml.match(/data-plotcat-setup-code="([^"]+)"/)[1]), 'set.seed(1)\nvalues <- rnorm(10)');
   assert.match(setupHtml, /&quot;feedback&quot;:true/);
