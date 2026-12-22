@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -78,16 +78,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-fbb2f74d47c6f9df5367dcf7cf2158d2.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-2e376d1b5295f59ac90e24c58dde9b88.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-fbb2f74d47c6f9df5367dcf7cf2158d2.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-9a89b37ce4465f345cf246f8a1addd63.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b1d0d763c0b978af809836660d059cca.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-9a89b37ce4465f345cf246f8a1addd63.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-f8d94055933988a06e042f9e8c65b342.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-8ffaa6cc0059cfc0354ed1e2e1784ee0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-f8d94055933988a06e042f9e8c65b342.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
-<script src="site_libs/quarto-contrib/plotcat-0.3.0/plotcat.js" type="module"></script>
-<link href="site_libs/quarto-contrib/plotcat-0.3.0/plotcat.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a9525e55025bc1729b611681edeee525.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-fbbe4f5273419497085c54016ecf40f2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-a9525e55025bc1729b611681edeee525.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/plotcat-0.4.0/bridge.js"></script>
+<script src="site_libs/quarto-contrib/plotcat-0.4.0/plotcat.js" type="module"></script>
+<link href="site_libs/quarto-contrib/plotcat-0.4.0/plotcat.css" rel="stylesheet">
 <link rel="preconnect" href="https://cdn.plot.ly" crossorigin="">
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <script src="site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
@@ -347,6 +348,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#markup-rules" id="toc-markup-rules" class="nav-link" data-scroll-target="#markup-rules">Markup Rules</a></li>
   </ul></li>
+  <li><a href="#setup-code" id="toc-setup-code" class="nav-link" data-scroll-target="#setup-code">Setup code</a></li>
+  <li><a href="#feedback" id="toc-feedback" class="nav-link" data-scroll-target="#feedback">Feedback</a></li>
   <li><a href="#comparison-modes" id="toc-comparison-modes" class="nav-link" data-scroll-target="#comparison-modes">Comparison Modes</a></li>
   <li><a href="#scoring-comparison" id="toc-scoring-comparison" class="nav-link" data-scroll-target="#scoring-comparison">Scoring &amp; Comparison</a>
   <ul class="collapse">
@@ -473,6 +476,33 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 </section>
 </section>
+<section id="setup-code" class="level2">
+<h2 class="anchored" data-anchor-id="setup-code">Setup code</h2>
+<p>Put code that the target and the student both need in a <code>.setup</code> Div. <code>PlotCat</code> runs it before each of them. Use it for shared data and for seeding random numbers.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>::: {.plotcat}</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>::: {.setup}</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| eval: false</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>values <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">100</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co">#| eval: false</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(values)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>:::</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Students don’t see setup code in the editor. Like the target, it is obfuscated in the HTML and is readable by anyone who decodes it.</p>
+</section>
+<section id="feedback" class="level2">
+<h2 class="anchored" data-anchor-id="feedback">Feedback</h2>
+<p>Feedback is off by default. Turn it on for one exercise or for the whole document to list what differs after each run.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>::: {.plotcat plotcat-feedback="true"}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotcat</span><span class="kw">:</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">feedback</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Feedback for static plots can quote text from the target, such as a missing title.</p>
+</section>
 <section id="comparison-modes" class="level2">
 <h2 class="anchored" data-anchor-id="comparison-modes">Comparison Modes</h2>
 <p>SVG plots support three comparison modes. Plotly charts use side-by-side comparison; overlay and wipe are unavailable.</p>
@@ -509,15 +539,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="svg-weights" class="level3">
 <h3 class="anchored" data-anchor-id="svg-weights">SVG Weights</h3>
 <p>Set per-exercise weight overrides as Div attributes:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>::: {.plotcat id="scatter"</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    svg-geometry="0.4"</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    svg-text="0.4"}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>::: {.plotcat id="scatter"</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    svg-geometry="0.4"</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    svg-text="0.4"}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Set document-wide defaults under <code>plotcat.weights.svg</code> in YAML frontmatter:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotcat</span><span class="kw">:</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">weights</span><span class="kw">:</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">svg</span><span class="kw">:</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">geometry</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.5</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">text</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.25</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotcat</span><span class="kw">:</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">weights</span><span class="kw">:</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">svg</span><span class="kw">:</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">geometry</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.5</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">text</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.3</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -535,25 +565,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td><code>svg-geometry</code></td>
 <td>0.6</td>
-<td>Element positions (bag overlap of coarse geometry, coordinates rounded to ~0.1% relative precision)</td>
+<td>Position and size of drawn marks, relative to the plot panel</td>
 </tr>
 <tr class="even">
 <td><code>svg-text</code></td>
-<td>0.15</td>
-<td>Text content match (bag overlap of visible <code>&lt;text&gt;</code> strings)</td>
+<td>0.2</td>
+<td>Text content, with numbers and words scored separately</td>
 </tr>
 <tr class="odd">
 <td><code>svg-style</code></td>
-<td>0.1</td>
-<td>Fill, stroke, opacity attributes on geometry elements</td>
-</tr>
-<tr class="even">
-<td><code>svg-frame</code></td>
-<td>0.15</td>
-<td>Aspect ratio from viewBox or explicit dimensions (pass/fail, not proportional)</td>
+<td>0.2</td>
+<td>Fill, stroke, opacity, line width and dashes</td>
 </tr>
 </tbody>
 </table>
+<p>PlotCat measures each plot as the browser draws it. It groups marks by type and marker shape, then averages the group scores with the worst one, so a wrong set of points is not hidden by matching axes and gridlines.</p>
 </section>
 <section id="plotly-figures" class="level3">
 <h3 class="anchored" data-anchor-id="plotly-figures">Plotly figures</h3>
@@ -633,20 +659,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="dimensions" class="level2">
 <h2 class="anchored" data-anchor-id="dimensions">Dimensions</h2>
 <p>Override plot dimensions per exercise. Default is 7 inches wide by 5 inches tall for both R and Python.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>::: {.plotcat id="tall-plot" plotcat-width="4" plotcat-height="6"}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>::: {.plotcat id="tall-plot" plotcat-width="4" plotcat-height="6"}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Set document-wide defaults under <code>plotcat.dimensions</code> in YAML frontmatter.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotcat</span><span class="kw">:</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">dimensions</span><span class="kw">:</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">width</span><span class="kw">:</span><span class="at"> </span><span class="dv">8</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">height</span><span class="kw">:</span><span class="at"> </span><span class="dv">6</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotcat</span><span class="kw">:</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">dimensions</span><span class="kw">:</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">width</span><span class="kw">:</span><span class="at"> </span><span class="dv">8</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">height</span><span class="kw">:</span><span class="at"> </span><span class="dv">6</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="heading" class="level2">
 <h2 class="anchored" data-anchor-id="heading">Heading</h2>
 <p>Override the heading text per exercise. Defaults to “Recreate this plot”.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>::: {.plotcat id="labeled" plotcat-heading="Reproduce the graphic"}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>::: {.plotcat id="labeled" plotcat-heading="Reproduce the graphic"}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Set the heading in YAML frontmatter for a document-wide default.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotcat</span><span class="kw">:</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">heading</span><span class="kw">:</span><span class="at"> </span><span class="st">"Reproduce the graphic"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotcat</span><span class="kw">:</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">heading</span><span class="kw">:</span><span class="at"> </span><span class="st">"Reproduce the graphic"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="css-variables" class="level2">
 <h2 class="anchored" data-anchor-id="css-variables">CSS Variables</h2>
@@ -716,11 +742,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="custom-styling-examples">Custom Styling Examples</h2>
 <section id="theme-accent-override" class="level3">
 <h3 class="anchored" data-anchor-id="theme-accent-override">Theme Accent Override</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode css code-with-copy"><code class="sourceCode css"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">.plotcat.accent-green</span> {</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="va">--plotcat-accent</span><span class="ch">:</span> <span class="cn">#059669</span><span class="op">;</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="va">--plotcat-accent-rgb</span><span class="ch">:</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">150</span><span class="op">,</span> <span class="dv">105</span><span class="op">;</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<section class="plotcat plotcat--side-by-side accent-green" id="plotcat-exercise-1" data-plotcat-manifest="{&quot;engine&quot;:&quot;r&quot;,&quot;id&quot;:&quot;exercise-1&quot;,&quot;plotly&quot;:false}" data-plotcat-target-code="dGlueXBsb3Q6OnRpbnlwbG90KGRpc3QgfiBzcGVlZCwgZGF0YSA9IGNhcnMsIG1haW4gPSAiU3RvcHBpbmcgZGlzdGFuY2UgYnkgc3BlZWQiLCB4bGFiID0gIlNwZWVkIiwgeWxhYiA9ICJTdG9wcGluZyBkaXN0YW5jZSIp" data-plotcat-weights="eyJwbG90bHkiOnsiZGF0YSI6MC40LCJsYXlvdXQiOjAuMSwic3R5bGUiOjAuMiwidHJhY2UiOjAuM30sInN2ZyI6eyJmcmFtZSI6MC4xNSwiZ2VvbWV0cnkiOjAuNiwic3R5bGUiOjAuMSwidGV4dCI6MC4xNX19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode css code-with-copy"><code class="sourceCode css"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">.plotcat.accent-green</span> {</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="va">--plotcat-accent</span><span class="ch">:</span> <span class="cn">#059669</span><span class="op">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="va">--plotcat-accent-rgb</span><span class="ch">:</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">150</span><span class="op">,</span> <span class="dv">105</span><span class="op">;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section class="plotcat plotcat--side-by-side accent-green" id="plotcat-exercise-1" data-plotcat-manifest="{&quot;engine&quot;:&quot;r&quot;,&quot;id&quot;:&quot;exercise-1&quot;,&quot;plotly&quot;:false}" data-plotcat-target-code="dGlueXBsb3Q6OnRpbnlwbG90KGRpc3QgfiBzcGVlZCwgZGF0YSA9IGNhcnMsIG1haW4gPSAiU3RvcHBpbmcgZGlzdGFuY2UgYnkgc3BlZWQiLCB4bGFiID0gIlNwZWVkIiwgeWxhYiA9ICJTdG9wcGluZyBkaXN0YW5jZSIp" data-plotcat-weights="eyJwbG90bHkiOnsiZGF0YSI6MC40LCJsYXlvdXQiOjAuMSwic3R5bGUiOjAuMiwidHJhY2UiOjAuM30sInN2ZyI6eyJnZW9tZXRyeSI6MC42LCJzdHlsZSI6MC4yLCJ0ZXh0IjowLjJ9fQ==">
   <header class="plotcat__header"><span>Recreate this plot</span><output class="plotcat__score" aria-live="polite"></output></header>
   <div class="plotcat__body">
     <figure class="plotcat__plot plotcat__target figure" data-plotcat-target=""><div class="plotcat__target-loading"><span class="plotcat__spinner"></span>Loading plot…</div></figure>
@@ -749,19 +775,20 @@ eyJhdHRyIjp7ImNvbXBsZXRpb24iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsIm91dHB1dCI6
     </div>
   </div>
   <div class="plotcat__status" role="status" aria-live="polite"></div>
+  <ul class="plotcat__feedback" aria-live="polite"></ul>
 </section>
 </section>
 <section id="scoped-container-styling" class="level3">
 <h3 class="anchored" data-anchor-id="scoped-container-styling">Scoped Container Styling</h3>
 <section id="custom-card" class="level4">
 <h4 class="anchored" data-anchor-id="custom-card">Custom card</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode css code-with-copy"><code class="sourceCode css"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">.plotcat.custom-card</span> {</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="va">--plotcat-bg</span><span class="ch">:</span> <span class="cn">#fffbeb</span><span class="op">;</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="va">--plotcat-border</span><span class="ch">:</span> <span class="cn">#f59e0b</span><span class="op">;</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="va">--plotcat-accent</span><span class="ch">:</span> <span class="cn">#d97706</span><span class="op">;</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="va">--plotcat-accent-rgb</span><span class="ch">:</span> <span class="dv">217</span><span class="op">,</span> <span class="dv">119</span><span class="op">,</span> <span class="dv">6</span><span class="op">;</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<section class="plotcat plotcat--side-by-side custom-card" id="plotcat-exercise-2" data-plotcat-manifest="{&quot;engine&quot;:&quot;r&quot;,&quot;id&quot;:&quot;exercise-2&quot;,&quot;plotly&quot;:false}" data-plotcat-target-code="bGlicmFyeShsYXR0aWNlKQp4eXBsb3QobXBnIH4gd3QsIGRhdGEgPSBtdGNhcnMsIG1haW4gPSAiTVBHIHZzIFdlaWdodCIsIHhsYWIgPSAiV2VpZ2h0IiwgeWxhYiA9ICJNUEciKQ==" data-plotcat-weights="eyJwbG90bHkiOnsiZGF0YSI6MC40LCJsYXlvdXQiOjAuMSwic3R5bGUiOjAuMiwidHJhY2UiOjAuM30sInN2ZyI6eyJmcmFtZSI6MC4xNSwiZ2VvbWV0cnkiOjAuNiwic3R5bGUiOjAuMSwidGV4dCI6MC4xNX19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode css code-with-copy"><code class="sourceCode css"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">.plotcat.custom-card</span> {</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="va">--plotcat-bg</span><span class="ch">:</span> <span class="cn">#fffbeb</span><span class="op">;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="va">--plotcat-border</span><span class="ch">:</span> <span class="cn">#f59e0b</span><span class="op">;</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="va">--plotcat-accent</span><span class="ch">:</span> <span class="cn">#d97706</span><span class="op">;</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="va">--plotcat-accent-rgb</span><span class="ch">:</span> <span class="dv">217</span><span class="op">,</span> <span class="dv">119</span><span class="op">,</span> <span class="dv">6</span><span class="op">;</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section class="plotcat plotcat--side-by-side custom-card" id="plotcat-exercise-2" data-plotcat-manifest="{&quot;engine&quot;:&quot;r&quot;,&quot;id&quot;:&quot;exercise-2&quot;,&quot;plotly&quot;:false}" data-plotcat-target-code="bGlicmFyeShsYXR0aWNlKQp4eXBsb3QobXBnIH4gd3QsIGRhdGEgPSBtdGNhcnMsIG1haW4gPSAiTVBHIHZzIFdlaWdodCIsIHhsYWIgPSAiV2VpZ2h0IiwgeWxhYiA9ICJNUEciKQ==" data-plotcat-weights="eyJwbG90bHkiOnsiZGF0YSI6MC40LCJsYXlvdXQiOjAuMSwic3R5bGUiOjAuMiwidHJhY2UiOjAuM30sInN2ZyI6eyJnZW9tZXRyeSI6MC42LCJzdHlsZSI6MC4yLCJ0ZXh0IjowLjJ9fQ==">
   <header class="plotcat__header"><span>Recreate this plot</span><output class="plotcat__score" aria-live="polite"></output></header>
   <div class="plotcat__body">
     <figure class="plotcat__plot plotcat__target figure" data-plotcat-target=""><div class="plotcat__target-loading"><span class="plotcat__spinner"></span>Loading plot…</div></figure>
@@ -790,9 +817,16 @@ eyJhdHRyIjp7ImNvbXBsZXRpb24iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsIm91dHB1dCI6
     </div>
   </div>
   <div class="plotcat__status" role="status" aria-live="polite"></div>
+  <ul class="plotcat__feedback" aria-live="polite"></ul>
 </section>
 
 
+<div id="plotcat-bridge-r" class="d-none">
+
+</div>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3siY2VsbE5hbWUiOiJwbG90Y2F0LWJyaWRnZS1yIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InBsb3RDYXRCcmlkZ2VfciA9IHdpbmRvdy5wbG90Q2F0LnByb3ZpZGUoXCJyXCIsIHdlYlJPanMud2ViUlByb21pc2UpIn1dfQ==
+</script>
 <script type="webr-data">
 eyJvcHRpb25zIjp7ImJhc2VVcmwiOiJodHRwczovL3dlYnIuci13YXNtLm9yZy92MC42LjAvIn0sInBhY2thZ2VzIjp7InBrZ3MiOlsiZXZhbHVhdGUiLCJrbml0ciIsImh0bWx0b29scyIsInN2Z2xpdGUiLCJnZ3Bsb3QyIiwidGlueXBsb3QiLCJsYXR0aWNlIiwicGxvdGx5Il0sInJlcG9zIjpbXX0sInJlbmRlcl9kZiI6ImRlZmF1bHQifQ==
 </script>
