@@ -3,8 +3,7 @@ const unsafeUrlFunction = /url\(\s*['"]?(?:https?:|data:|javascript:|\/\/)/i;
 const numberPattern = /-?\d*\.\d+(?:e[-+]?\d+)?/gi;
 const whitespaceRun = /\s+/g;
 const round = value => String(Math.round(Number(value) * 1000) / 1000);
-const pointMarks = new Set(['circle', 'ellipse', 'use']);
-const paintProperties = ['fill', 'stroke', 'fill-opacity', 'stroke-opacity', 'stroke-width', 'stroke-dasharray'];
+const paintProperties = ['fill', 'stroke', 'opacity', 'fill-opacity', 'stroke-opacity', 'stroke-width', 'stroke-dasharray'];
 const markSelector = 'path,circle,ellipse,rect,line,polygon,polyline,use,image,text';
 const hiddenContainers = 'defs,clipPath,marker,pattern,mask,symbol,[data-plotcat-text]';
 const numericText = /^[\s\d.,+\-\u2212%$()eE]+$/;
@@ -92,14 +91,6 @@ function referencedElement(svg, element) {
   return href.startsWith('#') ? svg.querySelector(`#${CSS.escape(href.slice(1))}`) : null;
 }
 
-function cumulativeOpacity(element, svg) {
-  let opacity = 1;
-  for (let node = element; node !== svg.parentElement; node = node.parentElement) {
-    opacity *= Number(getComputedStyle(node).opacity);
-  }
-  return Math.round(opacity * 100) / 100;
-}
-
 function paintOf(element, reference) {
   const computed = getComputedStyle(element);
   return Object.fromEntries(paintProperties.map(name => [
@@ -108,9 +99,9 @@ function paintOf(element, reference) {
   ]));
 }
 
-function isInvisible(paint, opacity) {
+function isInvisible(paint) {
   const absent = (color, alpha) => color === 'none' || color === 'transparent' || Number(alpha) === 0;
-  return opacity === 0 || (absent(paint.fill, paint['fill-opacity']) && absent(paint.stroke, paint['stroke-opacity']));
+  return Number(paint.opacity) === 0 || (absent(paint.fill, paint['fill-opacity']) && absent(paint.stroke, paint['stroke-opacity']));
 }
 
 function boundsInViewBox(svg, element) {
@@ -144,12 +135,6 @@ function shapeOf(svg, element, frame) {
   const bounds = boundsInViewBox(svg, element);
   const across = x => round3((x - panel.x) / panel.width);
   const down = y => round3((y - panel.y) / panel.height);
-  if (pointMarks.has(element.localName)) {
-    return [
-      across((bounds.left + bounds.right) / 2), down((bounds.top + bounds.bottom) / 2),
-      round3((bounds.right - bounds.left) / frame.scale), round3((bounds.bottom - bounds.top) / frame.scale)
-    ].join(' ');
-  }
   let index = 0;
   const outline = outlineOf(element).replace(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi, number => (index++ % 2 ? down : across)(Number(number)));
   return `${across(bounds.left)} ${down(bounds.top)} ${across(bounds.right)} ${down(bounds.bottom)}|${outline}`;
@@ -158,16 +143,13 @@ function shapeOf(svg, element, frame) {
 function describeMark(svg, element, frame) {
   const reference = element.localName === 'use' ? referencedElement(svg, element) : null;
   const paint = paintOf(element, reference);
-  const opacity = cumulativeOpacity(element, svg);
-  if (isInvisible(paint, opacity)) return null;
+  if (isInvisible(paint)) return null;
   if (paint.stroke === 'none') paint['stroke-width'] = paint['stroke-dasharray'] = '';
-  const bounds = boundsInViewBox(svg, element);
   return {
     tag: element.localName,
     kind: reference ? `use ${reference.getAttribute('d')}` : element.localName,
     shape: shapeOf(svg, element, frame),
-    paint: `${Object.values(paint).join('|')}|${opacity}`,
-    background: bounds.right - bounds.left >= frame.width * 0.99 && bounds.bottom - bounds.top >= frame.height * 0.99
+    paint: Object.values(paint).join('|')
   };
 }
 
@@ -183,7 +165,7 @@ function measureFeatures(source) {
   document.body.append(host);
   try {
     const { width, height } = svg.viewBox.baseVal?.width ? svg.viewBox.baseVal : svg.getBoundingClientRect();
-    const frame = { width, height, scale: Math.max(width, height) };
+    const frame = { width, height };
     const marks = [];
     const text = [...svg.querySelectorAll('[data-plotcat-text]')].map(node => node.getAttribute('data-plotcat-text'));
     for (const element of svg.querySelectorAll(markSelector)) {
@@ -247,8 +229,7 @@ function groupPairs(target, student, keyOf) {
 }
 
 function compareGeometry(target, student) {
-  const foreground = marks => marks.filter(mark => !mark.background);
-  return groupPairs(foreground(target), foreground(student), mark => mark.kind).map(([, wanted, drawn]) => {
+  return groupPairs(target, student, mark => mark.kind).map(([, wanted, drawn]) => {
     const { tag } = wanted[0] ?? drawn[0];
     const wantedShapes = wanted.map(mark => mark.shape), drawnShapes = drawn.map(mark => mark.shape);
     return { tag, score: bagOverlap(wantedShapes, drawnShapes), shared: sharedCount(wantedShapes, drawnShapes), wanted: wanted.length, drawn: drawn.length };
@@ -256,8 +237,8 @@ function compareGeometry(target, student) {
 }
 
 function compareStyle(target, student) {
-  return groupPairs(target, student, mark => mark.background ? 'background' : mark.kind).map(([key, wanted, drawn]) => {
-    const tag = key === 'background' ? key : (wanted[0] ?? drawn[0]).tag;
+  return groupPairs(target, student, mark => mark.kind).map(([, wanted, drawn]) => {
+    const { tag } = wanted[0] ?? drawn[0];
     if (!wanted.length || !drawn.length) return { tag, score: 0, comparable: false };
     const painted = mark => `${mark.shape}|${mark.paint}`;
     const placed = bagOverlap(wanted.map(mark => mark.shape), drawn.map(mark => mark.shape));
@@ -295,8 +276,7 @@ function describeDifferences(target, student, geometry, style) {
       if (!wanted) return `${markNames[tag]}: ${extra} unexpected`;
       return `${markNames[tag]}: ${shared} of ${wanted} match in position and size${extra ? `, ${extra} unexpected` : ''}`;
     }),
-    ...style.filter(group => group.comparable && group.score < 1).map(({ tag }) =>
-      tag === 'background' ? 'Background color differs' : `${markNames[tag]}: colors or line styles differ`),
+    ...style.filter(group => group.comparable && group.score < 1).map(({ tag }) => `${markNames[tag]}: colors or line styles differ`),
     ...listTexts('Missing text', missingFrom(target.text, student.text)),
     ...listTexts('Unexpected text', missingFrom(student.text, target.text))
   ])];
