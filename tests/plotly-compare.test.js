@@ -354,8 +354,8 @@ test('39. The direct PlotCat integration uses the new comparator', () => {
 });
 
 test('40. SVG comparison remains unchanged', () => {
-  const f1 = { counts: { circle: 1 }, geometry: ['circle:10,10,5'], text: [], styles: [], aspect: 1, dimensions: [100, 100] };
-  assert.equal(compareSvgFeatures(f1, f1, { geometry: 0.6, text: 0.15, style: 0.1, frame: 0.15 }), 1);
+  const f1 = { marks: [{ tag: 'circle', kind: 'circle', shape: '1 1 1 1', paint: 'red', background: false }], text: [], aspect: 1 };
+  assert.deepEqual(compareSvgFeatures(f1, f1, { geometry: 0.6, text: 0.2, style: 0.2, frame: 0 }), { score: 1, differences: [] });
 });
 
 test('41. The complete available figure payload reaches the comparator', () => {

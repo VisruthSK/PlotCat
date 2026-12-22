@@ -239,6 +239,18 @@
   display: none;
 }
 
+.plotcat__feedback {
+  font-size: 0.9rem;
+  color: var(--bs-secondary-color, #6c757d);
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.plotcat__feedback:empty {
+  display: none;
+}
+
 .plotcat--error .plotcat__status {
   color: var(--bs-danger, #dc3545);
   font-weight: 600;

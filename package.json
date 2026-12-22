@@ -1,10 +1,9 @@
 {
   "name": "plotcat",
-  "version": "0.4.0",
   "private": true,
   "packageManager": "pnpm@11.9.0",
   "description": "SVG plot recreation exercises for Quarto",
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "test:unit": "node --test --test-isolation=none",

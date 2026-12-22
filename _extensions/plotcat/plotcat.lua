@@ -41,11 +41,12 @@ local ATTR_SPEC = {
   ["plotly-layout"] = {"plotly", "layout"},
   ["plotcat-width"] = "width",
   ["plotcat-height"] = "height",
-  ["plotcat-heading"] = "heading"
+  ["plotcat-heading"] = "heading",
+  ["plotcat-feedback"] = "feedback"
 }
 
 local DEFAULT_WEIGHTS = {
-  svg = {geometry = 0.6, text = 0.15, style = 0.1, frame = 0.15},
+  svg = {geometry = 0.6, text = 0.2, style = 0.2, frame = 0},
   plotly = {trace = 0.3, data = 0.4, style = 0.2, layout = 0.1}
 }
 
@@ -79,10 +80,44 @@ local function parse_number(value, label, positive)
   fail(label .. " must be " .. requirement .. ", got '" .. raw .. "'")
 end
 
+local function parse_boolean(value, label)
+  local raw = type(value) == "boolean" and tostring(value) or pandoc.utils.stringify(value)
+  if raw == "true" or raw == "false" then return raw == "true" end
+  fail(label .. " must be true or false, got '" .. raw .. "'")
+  return false
+end
+
+local function reject_unknown_keys(tbl, known, path)
+  for key, _ in pairs(tbl) do
+    if known[key] == nil then
+      local names = {}
+      for name, _ in pairs(known) do table.insert(names, name) end
+      table.sort(names)
+      fail("unknown option '" .. path .. "." .. tostring(key) .. "'; expected one of: " .. table.concat(names, ", "))
+    end
+  end
+end
+
+local function validate_metadata(meta)
+  reject_unknown_keys(meta, {weights = true, dimensions = true, heading = true, feedback = true}, "plotcat")
+  if meta.dimensions then
+    reject_unknown_keys(meta.dimensions, {width = true, height = true}, "plotcat.dimensions")
+  end
+  if meta.weights then
+    reject_unknown_keys(meta.weights, DEFAULT_WEIGHTS, "plotcat.weights")
+    for category, fields in pairs(meta.weights) do
+      if DEFAULT_WEIGHTS[category] then
+        reject_unknown_keys(fields, DEFAULT_WEIGHTS[category], "plotcat.weights." .. category)
+      end
+    end
+  end
+end
+
 local function parse_attributes(attrs, yaml_meta)
+  validate_metadata(yaml_meta)
   local weights = copy_weights()
 
-  local yaml_overrides = yaml_meta and yaml_meta.weights
+  local yaml_overrides = yaml_meta.weights
   if yaml_overrides then
     for cat, fields in pairs(yaml_overrides) do
       if weights[cat] then
@@ -96,7 +131,7 @@ local function parse_attributes(attrs, yaml_meta)
     end
   end
 
-  local yaml_dims = (yaml_meta and yaml_meta.dimensions) or {}
+  local yaml_dims = yaml_meta.dimensions or {}
   local dims = {}
   for _, name in ipairs({"width", "height"}) do
     if yaml_dims[name] ~= nil then
@@ -104,7 +139,9 @@ local function parse_attributes(attrs, yaml_meta)
     end
   end
 
-  local heading = yaml_meta and yaml_meta.heading and pandoc.utils.stringify(yaml_meta.heading) or nil
+  local heading = yaml_meta.heading and pandoc.utils.stringify(yaml_meta.heading) or nil
+  local feedback = false
+  if yaml_meta.feedback ~= nil then feedback = parse_boolean(yaml_meta.feedback, "'plotcat.feedback'") end
 
   for key, value in pairs(attrs) do
     local spec = ATTR_SPEC[key]
@@ -115,6 +152,8 @@ local function parse_attributes(attrs, yaml_meta)
       dims[spec] = parse_number(value, "dimension '" .. key .. "'", true)
     elseif spec == "heading" then
       heading = value
+    elseif spec == "feedback" then
+      feedback = parse_boolean(value, "'" .. key .. "'")
     end
   end
 
@@ -127,24 +166,26 @@ local function parse_attributes(attrs, yaml_meta)
     fail("Plotly weights must sum to 1.0, got " .. string.format("%.4g", plotly_sum))
   end
 
-  return weights, dims, heading
+  return weights, dims, heading, feedback
 end
 
 local function escape_html(value)
   return (value:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"):gsub('"', "&quot;"))
 end
 
-local function widget(id, engine, target, starter, extra_classes, weights_json, dimensions, heading)
+local function widget(id, engine, target, starter, setup, extra_classes, weights_json, dimensions, heading, feedback)
   local dom_id = "plotcat-" .. id:gsub("[^%w_-]", "-")
   local manifest = quarto.json.encode({
     id = id,
     engine = engine,
     plotly = target:lower():find("plotly", 1, true) ~= nil,
     width = dimensions and dimensions.width or nil,
-    height = dimensions and dimensions.height or nil
+    height = dimensions and dimensions.height or nil,
+    feedback = feedback or nil
   })
   local encoded_target = quarto.base64.encode(target)
   local encoded_weights = quarto.base64.encode(weights_json)
+  local setup_attribute = setup and ('" data-plotcat-setup-code="' .. escape_html(quarto.base64.encode(setup))) or ""
 
   local live_engine = engine == "r" and "webr" or "pyodide"
   local heading_text = escape_html(heading or "Recreate this plot")
@@ -152,7 +193,7 @@ local function widget(id, engine, target, starter, extra_classes, weights_json, 
   local html_parts = {
     '<section class="plotcat plotcat--side-by-side', escape_html(extra_classes or ""), '" id="', escape_html(dom_id),
     '" data-plotcat-manifest="', escape_html(manifest),
-    '" data-plotcat-target-code="', escape_html(encoded_target),
+    '" data-plotcat-target-code="', escape_html(encoded_target), setup_attribute,
     '" data-plotcat-weights="', escape_html(encoded_weights), '">\n',
     '  <header class="plotcat__header"><span>', heading_text, '</span><output class="plotcat__score" aria-live="polite"></output></header>\n',
     '  <div class="plotcat__body">\n',
@@ -185,6 +226,7 @@ local function widget(id, engine, target, starter, extra_classes, weights_json, 
     '    </div>\n',
     '  </div>\n',
     '  <div class="plotcat__status" role="status" aria-live="polite"></div>\n',
+    '  <ul class="plotcat__feedback" aria-live="polite"></ul>\n',
     '</section>'
   }
 
@@ -196,11 +238,48 @@ local function widget(id, engine, target, starter, extra_classes, weights_json, 
   }
 end
 
+local function read_chunk(element)
+  if element.t == "CodeBlock" then
+    return { block = element, produced_output = false }
+  end
+  if element.t ~= "Div" or not element.classes:includes("cell") then return nil end
+  local pieces, engine, produced_output = {}, nil, false
+  for _, block in ipairs(element.content) do
+    if block.t == "Div" and (block.classes:includes("cell-output") or block.classes:includes("cell-output-display")) then
+      produced_output = true
+    elseif block.t == "CodeBlock" and block.classes:includes("cell-code") then
+      table.insert(pieces, block.text)
+      engine = engine or extract_engine(block)
+    end
+  end
+  if #pieces == 0 then return nil end
+  return {
+    block = pandoc.CodeBlock(table.concat(pieces, "\n"), pandoc.Attr("", engine and {engine} or {})),
+    produced_output = produced_output
+  }
+end
+
+local function read_exercise(div, id)
+  local chunks, setups = {}, {}
+  for _, element in ipairs(div.content) do
+    if element.t == "Div" and element.classes:includes("setup") then
+      for _, inner in ipairs(element.content) do
+        table.insert(setups, read_chunk(inner))
+      end
+    elseif element.t == "Div" and not element.classes:includes("cell") then
+      fail("'" .. id .. "' contains an unsupported Div '." .. table.concat(element.classes, " .") .. "'; only .setup is allowed")
+    else
+      table.insert(chunks, read_chunk(element))
+    end
+  end
+  return chunks, setups
+end
+
 function Div(div)
   if not div.classes:includes("plotcat") then return nil end
   for key, _ in pairs(div.attributes) do
     if key ~= "id" and not ATTR_SPEC[key] then
-      fail("attribute '" .. key .. "' is not supported; only id, weight, and dimension attributes are allowed")
+      fail("attribute '" .. key .. "' is not supported; only id, weight, dimension, heading, and feedback attributes are allowed")
       return nil
     end
   end
@@ -209,33 +288,7 @@ function Div(div)
   if seen_ids[id] then fail("duplicate id '" .. id .. "'"); return nil end
   seen_ids[id] = true
 
-  local chunks = {}
-  for _, cell in ipairs(div.content) do
-    if cell.t == "Div" and cell.classes:includes("cell") then
-      local pieces, engine, produced_output = {}, nil, false
-      for _, block in ipairs(cell.content) do
-        if block.t == "Div" and (block.classes:includes("cell-output") or block.classes:includes("cell-output-display")) then
-          produced_output = true
-        elseif block.t == "CodeBlock" and block.classes:includes("cell-code") then
-          table.insert(pieces, block.text)
-          engine = engine or extract_engine(block)
-        end
-      end
-      if #pieces > 0 then
-        table.insert(chunks, {
-          block = pandoc.CodeBlock(table.concat(pieces, "\n"), pandoc.Attr("", engine and {engine} or {})),
-          cell = cell,
-          produced_output = produced_output
-        })
-      end
-    elseif cell.t == "CodeBlock" then
-      table.insert(chunks, {
-        block = cell,
-        cell = pandoc.Div({cell}),
-        produced_output = false
-      })
-    end
-  end
+  local chunks, setups = read_exercise(div, id)
 
   if #chunks == 0 then fail("'" .. id .. "' needs one target chunk"); return nil end
   if #chunks > 2 then fail("'" .. id .. "' has more than two executable chunks"); return nil end
@@ -244,6 +297,10 @@ function Div(div)
   if #chunks == 2 and engine_of(chunks[2].block) ~= engine then fail("'" .. id .. "' mixes engines"); return nil end
   if #chunks == 2 and chunks[2].produced_output then fail("'" .. id .. "' starter chunk executed; add #| eval: false to the starter chunk"); return nil end
   local starter = #chunks == 2 and chunks[2].block.text or ""
+  if #setups > 1 then fail("'" .. id .. "' has more than one setup chunk"); return nil end
+  local setup = setups[1]
+  if setup and engine_of(setup.block) ~= engine then fail("'" .. id .. "' mixes engines"); return nil end
+  if setup and setup.produced_output then fail("'" .. id .. "' setup chunk executed; add #| eval: false to the setup chunk"); return nil end
 
   if not quarto.doc.is_format("html") then return nil end
   if not quarto.metadata.get("ojs-engine") then
@@ -253,7 +310,6 @@ function Div(div)
 
   quarto.doc.add_html_dependency({
     name = "plotcat",
-    version = "0.4.0",
     scripts = {{path = "bridge.js"}, {path = "plotcat.js", attribs = {type = "module"}}},
     stylesheets = {"plotcat.css"},
     resources = {"svg.js", "plotly-compare.js", "plotly.js", "runtimes.js", "runtime-r.js", "runtime-python.js"},
@@ -268,10 +324,10 @@ function Div(div)
   end
   local extra_class_str = #extra_classes > 0 and (" " .. table.concat(extra_classes, " ")) or ""
   local plotcat_meta = quarto.metadata.get("plotcat") or {}
-  local weights_tbl, dims, heading = parse_attributes(div.attributes, plotcat_meta)
+  local weights_tbl, dims, heading, feedback = parse_attributes(div.attributes, plotcat_meta)
   local weights = quarto.json.encode(weights_tbl)
   engines_in_use[engine] = true
-  return widget(id, engine, chunks[1].block.text, starter, extra_class_str, weights, dims, heading)
+  return widget(id, engine, chunks[1].block.text, starter, setup and setup.block.text, extra_class_str, weights, dims, heading, feedback)
 end
 
 local RUNTIME_BRIDGES = {

@@ -58,7 +58,8 @@ try {
     'two-chunks.qmd',
     'multiple.qmd',
     'weights.qmd',
-    'weights-frontmatter.qmd'
+    'weights-frontmatter.qmd',
+    'setup-feedback.qmd'
   ];
 
   const successDirs = {};
@@ -121,11 +122,17 @@ try {
   assert.doesNotMatch(twoHtml, /cdnjs\.cloudflare\.com\/ajax\/libs\/codemirror/);
   assert.doesNotMatch(twoHtml, /main = "Target title"/);
 
+  const setupHtml = readGenerated('setup-feedback.qmd');
+  assert.equal(atob(setupHtml.match(/data-plotcat-setup-code="([^"]+)"/)[1]), 'set.seed(1)\nvalues <- rnorm(10)');
+  assert.match(setupHtml, /&quot;feedback&quot;:true/);
+  assert.doesNotMatch(setupHtml, /set\.seed/);
+  assert.doesNotMatch(html, /data-plotcat-setup-code|&quot;feedback&quot;/);
+
   const multipleHtml = readGenerated('multiple.qmd');
   assert.equal((multipleHtml.match(/class="plotcat plotcat--side-by-side"/g) || []).length, 2);
   assert.equal((multipleHtml.match(/plotcat\.js" type="module"/g) || []).length, 1);
 
-  assertWeights(readGenerated('weights.qmd'), { geometry: 0.35, text: 0.4, style: 0.1, frame: 0.15 });
+  assertWeights(readGenerated('weights.qmd'), { geometry: 0.4, text: 0.4, style: 0.2, frame: 0 });
   assertWeights(readGenerated('weights-frontmatter.qmd'), { geometry: 0.75, text: 0.1, style: 0 });
 
   const manifests = [...readGenerated('weights-frontmatter.qmd').matchAll(/data-plotcat-manifest="([^"]+)"/g)]
@@ -150,7 +157,7 @@ try {
     ['zero-chunks.qmd', 'needs one target chunk'],
     ['too-many.qmd', 'more than two executable chunks'],
     ['mixed.qmd', 'mixes engines'],
-    ['invalid-attribute.qmd', "attribute 'title' is not supported; only id, weight, and dimension attributes are allowed"],
+    ['invalid-attribute.qmd', "attribute 'title' is not supported"],
     ['executed-starter.qmd', 'starter chunk executed'],
     ['duplicate-id.qmd', "duplicate id 'same'"],
     ['unsupported-engine.qmd', "unsupported engine 'bash'"],
@@ -169,6 +176,18 @@ try {
       configuredFixture('plotcat:\n  weights:\n    svg:\n      geometry: invalid')],
     ['invalid-yaml-dimension.qmd', "dimension 'plotcat.dimensions.width' must be a positive finite number",
       configuredFixture('plotcat:\n  dimensions:\n    width: 0')],
+    ['unknown-option.qmd', "unknown option 'plotcat.feedbak'",
+      configuredFixture('plotcat:\n  feedbak: true')],
+    ['unknown-weight-category.qmd', "unknown option 'plotcat.weights.sgv'",
+      configuredFixture('plotcat:\n  weights:\n    sgv:\n      text: 1')],
+    ['unknown-weight.qmd', "unknown option 'plotcat.weights.svg.geomtry'",
+      configuredFixture('plotcat:\n  weights:\n    svg:\n      geomtry: 1')],
+    ['unknown-dimension.qmd', "unknown option 'plotcat.dimensions.widht'",
+      configuredFixture('plotcat:\n  dimensions:\n    widht: 4')],
+    ['invalid-feedback.qmd', "'plotcat-feedback' must be true or false",
+      configuredFixture('', 'plotcat-feedback="yes"')],
+    ['unknown-div.qmd', "unsupported Div '.setpu'",
+      configuredFixture().replace(/^```\{r\}/m, '::: {.setpu}\n:::\n\n```{r}')],
     ['infinite-dimension.qmd', "dimension 'plotcat-height' must be a positive finite number",
       configuredFixture('', 'plotcat-height="1e999"')]
   ];

@@ -1,0 +1,20 @@
+---
+format: live-html
+filters:
+  - ../../_extensions/plotcat/plotcat.lua
+---
+
+::: {.plotcat id="seeded" plotcat-feedback="true"}
+::: {.setup}
+```{r}
+#| eval: false
+set.seed(1)
+values <- rnorm(10)
+```
+:::
+
+```{r}
+#| eval: false
+plot(values)
+```
+:::

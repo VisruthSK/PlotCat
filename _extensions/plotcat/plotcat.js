@@ -8,10 +8,16 @@ const BRIDGE_WAIT_MS = 5000;
 for (const [engine, runtimePromise] of window.plotCat?.queue ?? []) bridge.provide(engine, runtimePromise);
 window.plotCat = bridge;
 
+const PLOTLY_DIFFERENCE_PHRASES = { missing: 'is missing', extra: 'is not in the target' };
+
+function describePlotlyDifference({ path, kind }) {
+  return `${path} ${PLOTLY_DIFFERENCE_PHRASES[kind] ?? 'differs'}`;
+}
+
 const outputs = {
   svg: {
     show: (container, result, prefix) => displaySvg(container, result.svg, prefix),
-    score: (target, student, weights) => compareSvgFeatures(target, student, weights.svg)
+    compare: (target, student, weights) => compareSvgFeatures(target, student, weights.svg)
   },
   plotly: {
     show: async (container, result) => {
@@ -19,7 +25,10 @@ const outputs = {
       await renderPlotly(container, result.figure);
       return result.figure;
     },
-    score: (target, student, weights) => comparePlotly(target, student, weights.plotly).score / 100
+    compare: (target, student, weights) => {
+      const { score, differences } = comparePlotly(target, student, weights.plotly);
+      return { score: score / 100, differences: differences.map(describePlotlyDifference) };
+    }
   }
 };
 
@@ -36,7 +45,7 @@ function whenVisible(element) {
   });
 }
 
-function decodeTarget(encoded) {
+function decodeSource(encoded) {
   const binary = atob(encoded);
   return new TextDecoder().decode(Uint8Array.from(binary, char => char.charCodeAt(0)));
 }
@@ -97,9 +106,18 @@ export function mountPlotCat(root) {
   const status = root.querySelector('.plotcat__status');
   const target = root.querySelector('[data-plotcat-target]');
   const student = root.querySelector('[data-plotcat-student]');
+  const feedback = root.querySelector('.plotcat__feedback');
+  const showFeedback = lines => feedback.replaceChildren(...lines.map(line => {
+    const item = document.createElement('li');
+    item.textContent = line;
+    return item;
+  }));
   const size = { width: manifest.width || 7, height: manifest.height || 5 };
   const prefix = (root.id || manifest.id || 'plotcat').replace(/[^a-zA-Z0-9_-]/g, '-');
   const label = ENGINES[manifest.engine].label;
+
+  const setup = root.dataset.plotcatSetupCode ? decodeSource(root.dataset.plotcatSetupCode) : '';
+  const withSetup = code => setup ? `${setup}\n${code}` : code;
 
   let targetKind = null;
   let targetCaptured = null;
@@ -108,7 +126,7 @@ export function mountPlotCat(root) {
   if (manifest.plotly) visible.then(() => loadPlotly().catch(() => {}));
 
   async function renderTarget() {
-    const targetCode = decodeTarget(root.dataset.plotcatTargetCode);
+    const targetCode = withSetup(decodeSource(root.dataset.plotcatTargetCode));
     await visible;
     status.textContent = `Loading ${label}…`;
     const waiting = setTimeout(() => {
@@ -203,16 +221,18 @@ export function mountPlotCat(root) {
     root.classList.add('plotcat--running');
     run.disabled = true;
     status.textContent = 'Running…';
+    showFeedback([]);
     try {
-      const result = await renderPlot(manifest.engine, studentCode(root), size);
+      const result = await renderPlot(manifest.engine, withSetup(studentCode(root)), size);
       const output = outputs[result.kind];
       if (!output) throw resultError(result);
       if (result.kind !== targetKind) throw new Error('Student output must use the same plot type as the target.');
       const studentCaptured = await output.show(student, result, `${prefix}-student`);
-      const score = output.score(targetCaptured, studentCaptured, weights);
+      const { score, differences } = output.compare(targetCaptured, studentCaptured, weights);
+      if (manifest.feedback) showFeedback(differences);
 
       const scoreEl = root.querySelector('.plotcat__score');
-      scoreEl.textContent = `${Math.round(score * 100)}%`;
+      scoreEl.textContent = `${score < 1 ? Math.min(99, Math.round(score * 100)) : 100}%`;
       scoreEl.style.setProperty('--plotcat-score-hue', Math.round(scoreHue(score)));
       status.textContent = '';
       root.classList.add('plotcat--complete');

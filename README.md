@@ -130,6 +130,57 @@ Use either `{r}` or `{webr}` for R, and either `{python}` or `{pyodide}`
 for Python. `PlotCat` turns the student editor into Quarto Live’s native
 `webr` or `pyodide` cell.
 
+## Setup code
+
+Put code that the target and the student both need in a `.setup` Div.
+`PlotCat` runs it before each of them. Use it for shared data and for
+seeding random numbers.
+
+```` markdown
+::: {.plotcat}
+::: {.setup}
+
+::: {.cell}
+
+```{.r .cell-code}
+set.seed(1)
+values <- rnorm(100)
+```
+:::
+
+:::
+
+
+::: {.cell}
+
+```{.r .cell-code}
+hist(values)
+```
+:::
+
+:::
+````
+
+Students don’t see setup code in the editor. Like the target, it is
+obfuscated in the HTML and is readable by anyone who decodes it.
+
+## Feedback
+
+Feedback is off by default. Turn it on for one exercise or for the whole
+document to list what differs after each run.
+
+``` markdown
+::: {.plotcat plotcat-feedback="true"}
+```
+
+``` yaml
+plotcat:
+  feedback: true
+```
+
+Feedback for static plots can quote text from the target, such as a
+missing title.
+
 ## Weights
 
 `PlotCat` scores student plots against a target using a weighted
@@ -149,7 +200,7 @@ plotcat:
   weights:
     svg:
       geometry: 0.5
-      text: 0.25
+      text: 0.3
     plotly:
       trace: 0.2
       data: 0.5
@@ -159,12 +210,12 @@ plotcat:
 
 ### SVG weights
 
-| Attribute      | Default | Controls                                           |
-|----------------|---------|----------------------------------------------------|
-| `svg-geometry` | 0.6     | Element positions (bag overlap of coarse geometry) |
-| `svg-text`     | 0.15    | Text content match                                 |
-| `svg-style`    | 0.1     | Fill, stroke, opacity                              |
-| `svg-frame`    | 0.15    | Aspect ratio                                       |
+| Attribute | Default | Controls |
+|----|----|----|
+| `svg-geometry` | 0.6 | Position and size of drawn marks |
+| `svg-text` | 0.2 | Text content, with numbers and words scored separately |
+| `svg-style` | 0.2 | Fill, stroke, opacity, line width and dashes |
+| `svg-frame` | 0 | Aspect ratio |
 
 Raise `svg-text` when axis labels matter more in a scatter exercise.
 Raise `svg-geometry` when missing bars should reduce a bar-chart score.
@@ -232,9 +283,11 @@ plotcat:
 
 - Font and text styling: SVG comparison checks text content, but ignores
   font families, font sizes, font weights, and text positioning.
-- Coarse geometry matching: Coordinates are rounded to ~0.1% relative
-  precision and matched as unordered marks. Minor position shifts or
-  point jittering may still yield high scores.
+- Geometry matching: Positions are rounded to 0.1% of the plot panel and
+  marks are matched without order. Seed random jitter in a `.setup`
+  chunk.
+- Raster images: `PlotCat` removes embedded images, so it can’t show or
+  score plots such as `imshow`.
 - No code inspection: `PlotCat` evaluates rendered plot output (SVG or
   Plotly JSON), not R or Python code structure. It cannot check for
   specific function calls or idioms.
@@ -253,6 +306,12 @@ Quarto Live is a pinned dev dependency, so `pnpm install` fetches it.
 Builds and transform tests copy it, and PlotCat, into their output
 directories. Edit PlotCat under `_extensions/plotcat`, then run
 `pnpm check`.
+
+## License
+
+GPL-3.0-or-later. See
+[LICENSE](https://github.com/VisruthSK/PlotCat/blob/main/LICENSE) and
+[CHANGELOG](https://github.com/VisruthSK/PlotCat/blob/main/CHANGELOG.md).
 
 ## Design Inspiration
 
