@@ -94,7 +94,7 @@ function referencedElement(svg, element) {
 
 function cumulativeOpacity(element, svg) {
   let opacity = 1;
-  for (let node = element; node && node !== svg.parentNode; node = node.parentElement) {
+  for (let node = element; node !== svg.parentElement; node = node.parentElement) {
     opacity *= Number(getComputedStyle(node).opacity);
   }
   return Math.round(opacity * 100) / 100;
@@ -123,8 +123,7 @@ function boundsInViewBox(svg, element) {
 }
 
 function round3(value) {
-  const rounded = Math.round(value * 1000) / 1000;
-  return Object.is(rounded, -0) ? 0 : rounded;
+  return Math.round(value * 1000) / 1000;
 }
 
 function panelOf(svg, element, frame) {
@@ -183,9 +182,7 @@ function measureFeatures(source) {
   host.append(svg);
   document.body.append(host);
   try {
-    const viewBox = svg.viewBox.baseVal;
-    const width = viewBox?.width || svg.getBoundingClientRect().width || 100;
-    const height = viewBox?.height || svg.getBoundingClientRect().height || 100;
+    const { width, height } = svg.viewBox.baseVal?.width ? svg.viewBox.baseVal : svg.getBoundingClientRect();
     const frame = { width, height, scale: Math.max(width, height) };
     const marks = [];
     const text = [...svg.querySelectorAll('[data-plotcat-text]')].map(node => node.getAttribute('data-plotcat-text'));
@@ -259,17 +256,15 @@ function compareGeometry(target, student) {
 }
 
 function compareStyle(target, student) {
-  const groups = groupPairs(target, student, mark => mark.background ? 'background' : mark.kind);
-  return groups.map(([, wanted, drawn]) => {
-    const { tag, background } = wanted[0] ?? drawn[0];
-    const name = background ? 'background' : tag;
-    if (!wanted.length || !drawn.length) return { tag: name, score: 0, comparable: false };
+  return groupPairs(target, student, mark => mark.background ? 'background' : mark.kind).map(([key, wanted, drawn]) => {
+    const tag = key === 'background' ? key : (wanted[0] ?? drawn[0]).tag;
+    if (!wanted.length || !drawn.length) return { tag, score: 0, comparable: false };
     const painted = mark => `${mark.shape}|${mark.paint}`;
     const placed = bagOverlap(wanted.map(mark => mark.shape), drawn.map(mark => mark.shape));
     const score = placed
       ? bagOverlap(wanted.map(painted), drawn.map(painted)) / placed
       : bagOverlap(wanted.map(mark => mark.paint), drawn.map(mark => mark.paint));
-    return { tag: name, score, comparable: true };
+    return { tag, score, comparable: true };
   });
 }
 
