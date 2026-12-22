@@ -21,6 +21,13 @@ local ENGINE_MAP = {
   python = "python"
 }
 
+local function extension_version()
+  local file = assert(io.open(quarto.utils.resolve_path("_extension.yml"), "r"))
+  local manifest = file:read("a")
+  file:close()
+  return manifest:match("\nversion:%s*([^%s]+)")
+end
+
 local function engine_of(block)
   local raw = block.classes[1]
   local engine = raw and ENGINE_MAP[(raw:gsub("^{(.*)}$", "%1"))]
@@ -325,6 +332,7 @@ function Div(div)
 
   quarto.doc.add_html_dependency({
     name = "plotcat",
+    version = extension_version(),
     scripts = {{path = "bridge.js"}, {path = "plotcat.js", attribs = {type = "module"}}},
     stylesheets = {"plotcat.css"},
     resources = {"svg.js", "plotly-compare.js", "plotly.js", "runtimes.js", "runtime-r.js", "runtime-python.js"},
