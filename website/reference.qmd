@@ -109,6 +109,49 @@ tinyplot::tinyplot(
 - Assign custom exercise IDs on the container div: `::: {.plotcat #scatter-exercise}`. Auto-generated IDs are `exercise-1`, `exercise-2`, etc.
 - Extra classes on the `.plotcat` Div are forwarded to the widget container for scoped styling.
 
+## Setup code
+
+Put code that the target and the student both need in a `.setup` Div.
+`PlotCat` runs it before each of them. Use it for shared data and for
+seeding random numbers.
+
+```` markdown
+::: {.plotcat}
+::: {.setup}
+```{{r}}
+#| eval: false
+set.seed(1)
+values <- rnorm(100)
+```
+:::
+
+```{{r}}
+#| eval: false
+hist(values)
+```
+:::
+````
+
+Students don't see setup code in the editor. Like the target, it is
+obfuscated in the HTML and is readable by anyone who decodes it.
+
+## Feedback
+
+Feedback is off by default. Turn it on for one exercise or for the whole
+document to list what differs after each run.
+
+``` markdown
+::: {.plotcat plotcat-feedback="true"}
+```
+
+``` yaml
+plotcat:
+  feedback: true
+```
+
+Feedback for static plots can quote text from the target, such as a
+missing title.
+
 ## Comparison Modes
 
 SVG plots support three comparison modes. Plotly charts use side-by-side comparison; overlay and wipe are unavailable.
@@ -140,15 +183,18 @@ plotcat:
   weights:
     svg:
       geometry: 0.5
-      text: 0.25
+      text: 0.3
 ```
 
 | Attribute | Default | Controls |
 |---|---|---|
-| `svg-geometry` | 0.6 | Element positions (bag overlap of coarse geometry, coordinates rounded to ~0.1% relative precision) |
-| `svg-text` | 0.15 | Text content match (bag overlap of visible `<text>` strings) |
-| `svg-style` | 0.1 | Fill, stroke, opacity attributes on geometry elements |
-| `svg-frame` | 0.15 | Aspect ratio from viewBox or explicit dimensions (pass/fail, not proportional) |
+| `svg-geometry` | 0.6 | Position and size of drawn marks, relative to the plot panel |
+| `svg-text` | 0.2 | Text content, with numbers and words scored separately |
+| `svg-style` | 0.2 | Fill, stroke, opacity, line width and dashes |
+
+PlotCat measures each plot as the browser draws it. It groups marks by type
+and marker shape, then averages the group scores with the worst one, so a
+wrong set of points is not hidden by matching axes and gridlines.
 
 ### Plotly figures
 

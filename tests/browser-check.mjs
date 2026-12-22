@@ -187,22 +187,23 @@ try {
   }
 
   const comparison = await page.evaluate(() => {
-    const weights = { geometry: 0.6, text: 0.15, style: 0.1, frame: 0.15 };
-    window.scoreSvg = (a, b) => window.plotcatSvg.compareSvgFeatures(
+    const weights = { geometry: 0.6, text: 0.2, style: 0.2 };
+    window.compareSvg = (a, b) => window.plotcatSvg.compareSvgFeatures(
       window.plotcatSvg.prepareSvg(a, 'target').features,
       window.plotcatSvg.prepareSvg(b, 'student').features,
       weights
     );
+    window.scoreSvg = (a, b) => window.compareSvg(a, b).score;
     const target = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle fill="red"/><text x="1" y="2">Speed</text></svg>';
     return {
       same: window.scoreSvg(target, target),
       different: window.scoreSvg(target, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><rect fill="blue"/><rect/><text>Distance</text></svg>'),
-      counts: window.plotcatSvg.prepareSvg(target, 'features').features.counts
+      marks: window.plotcatSvg.prepareSvg(target, 'features').features.marks.map(mark => mark.tag)
     };
   });
   assert.equal(comparison.same, 1);
   assert.ok(comparison.different < comparison.same);
-  assert.equal(comparison.counts.circle, 1);
+  assert.deepEqual(comparison.marks, ['circle']);
 
   const rendererTolerance = await page.evaluate(() => {
     const target = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20.1" cy="40.1" r="2" fill="red"/><text x="10" y="90">Speed</text></svg>';
@@ -226,6 +227,40 @@ try {
     return window.scoreSvg(target, wrong);
   });
   assert.ok(scatteredWrong < 0.6, 'wrong positions should score below 0.6');
+
+  const matplotlib = await fs.readFile('tests/fixtures/renderers/matplotlib-scatter.svg', 'utf8');
+  const scatterPoint = /<use [^>]*style="fill: #1f77b4[^>]*\/>/g;
+  assert.ok(scatterPoint.test(matplotlib));
+  for (const [name, student, expected] of [
+    ['recoloured points', matplotlib.replaceAll('#1f77b4', '#ff0000'), /Markers: colors/],
+    ['deleted points', matplotlib.replace(scatterPoint, ''), /Markers: 0 of 150/],
+    ['moved points', matplotlib.replace(scatterPoint, point => point.replace(/ y="[\d.]+"/, ' y="100"')), /Markers: \d+ of 150/]
+  ]) {
+    const result = await page.evaluate(([a, b]) => window.compareSvg(a, b), [matplotlib, student]);
+    assert.ok(result.score < 0.95, `${name} scored ${result.score}`);
+    assert.match(result.differences.join('\n'), expected, name);
+  }
+
+  const styled = fill => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="1" style="fill: ${fill}"/></svg>`;
+  const recoloured = await page.evaluate(([a, b]) => window.compareSvg(a, b), [styled('red'), styled('blue')]);
+  assert.ok(recoloured.score < 1);
+  assert.deepEqual(recoloured.differences, ['Points: colors or line styles differ']);
+
+  await load();
+  const feedback = await page.evaluate(async () => {
+    const root = document.querySelector('.plotcat');
+    root.dataset.plotcatTargetCode = btoa('target');
+    const svg = text => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><text>${text}</text></svg>`;
+    installLive([svg('Speed'), svg('Time')]);
+    const items = () => [...root.querySelectorAll('.plotcat__feedback li')].map(item => item.textContent);
+    root.dataset.plotcatManifest = '{"id":"test","engine":"r","feedback":true}';
+    window.plotcatUi.mountPlotCat(root);
+    await waitIdle(root);
+    root.querySelector('[data-plotcat-run]').click();
+    await waitIdle(root);
+    return items();
+  });
+  assert.deepEqual(feedback, ['Missing text: "Speed"', 'Unexpected text: "Time"']);
 
   await load();
   const successfulRun = await page.evaluate(async () => {

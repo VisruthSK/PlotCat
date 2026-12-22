@@ -58,8 +58,17 @@ try {
     'two-chunks.qmd',
     'multiple.qmd',
     'weights.qmd',
-    'weights-frontmatter.qmd'
+    'weights-frontmatter.qmd',
+    'setup-feedback.qmd'
   ];
+  const echoed = format => `format: ${format}\nexecute:\n  echo: true`;
+  const liveFormats = {
+    'live-revealjs': readFixture('minimal.qmd').replace('format: live-html', echoed('live-revealjs')),
+    'live-dashboard': readFixture('minimal.qmd').replace('format: live-html', echoed('live-dashboard')),
+    'live-markdown': readFixture('minimal.qmd')
+      .replace('format: live-html', 'format: live-revealjs\nengine: markdown')
+      .replace('```{r}', '```{webr}')
+  };
 
   const successDirs = {};
   function renderSuccess(fixture, source = readFixture(fixture)) {
@@ -78,6 +87,18 @@ try {
     2
   );
   assert.equal(successResults.length, successFixtures.length);
+
+  for (const [name, source] of Object.entries(liveFormats)) {
+    const fixture = `${name}.qmd`;
+    const dir = resolve(output, `success-${name}`);
+    mkdirSync(dir, { recursive: true });
+    copyExtensions(dir);
+    writeFileSync(resolve(dir, fixture), source);
+    const result = spawnQuarto(['render', fixture], dir);
+    assert.equal(result.status, 0, `Render of ${fixture} failed: ${result.stdout + result.stderr}`);
+    successDirs[fixture] = dir;
+    assert.match(readFileSync(resolve(dir, `${name}.html`), 'utf8'), /data-plotcat-manifest=/);
+  }
 
   const readme = readFileSync(resolve('README.qmd'), 'utf8');
   const defaults = readme.match(/### Global defaults[\s\S]*?``` yaml\r?\n([\s\S]*?)```/)[1];
@@ -121,12 +142,18 @@ try {
   assert.doesNotMatch(twoHtml, /cdnjs\.cloudflare\.com\/ajax\/libs\/codemirror/);
   assert.doesNotMatch(twoHtml, /main = "Target title"/);
 
+  const setupHtml = readGenerated('setup-feedback.qmd');
+  assert.equal(atob(setupHtml.match(/data-plotcat-setup-code="([^"]+)"/)[1]), 'set.seed(1)\nvalues <- rnorm(10)');
+  assert.match(setupHtml, /&quot;feedback&quot;:true/);
+  assert.doesNotMatch(setupHtml, /set\.seed/);
+  assert.doesNotMatch(html, /data-plotcat-setup-code|&quot;feedback&quot;/);
+
   const multipleHtml = readGenerated('multiple.qmd');
   assert.equal((multipleHtml.match(/class="plotcat plotcat--side-by-side"/g) || []).length, 2);
   assert.equal((multipleHtml.match(/plotcat\.js" type="module"/g) || []).length, 1);
 
-  assertWeights(readGenerated('weights.qmd'), { geometry: 0.35, text: 0.4, style: 0.1, frame: 0.15 });
-  assertWeights(readGenerated('weights-frontmatter.qmd'), { geometry: 0.75, text: 0.1, style: 0 });
+  assertWeights(readGenerated('weights.qmd'), { geometry: 0.4, text: 0.4, style: 0.2 });
+  assertWeights(readGenerated('weights-frontmatter.qmd'), { geometry: 0.9, text: 0.1, style: 0 });
 
   const manifests = [...readGenerated('weights-frontmatter.qmd').matchAll(/data-plotcat-manifest="([^"]+)"/g)]
     .map(match => JSON.parse(match[1].replaceAll('&quot;', '"')));
@@ -142,6 +169,10 @@ try {
   writeFileSync(resolve(nonHtmlDir, 'non-html.qmd'), readFixture('non-html.qmd'));
   const nonHtmlResult = spawnQuarto(['render', 'non-html.qmd'], nonHtmlDir);
   assert.equal(nonHtmlResult.status, 0, nonHtmlResult.stdout + nonHtmlResult.stderr);
+  assert.equal((nonHtmlResult.stdout + nonHtmlResult.stderr).match(/PlotCat is not supported/g)?.length, 1);
+  const markdown = readFileSync(resolve(nonHtmlDir, 'non-html.md'), 'utf8');
+  assert.match(markdown, /This exercise is interactive/);
+  assert.doesNotMatch(markdown, /secret_setup|secret_target|secret_starter/);
   console.log(`TIMING: non-html ${secondsSince(t2)}s`);
 
   // ── Invalid fixtures (concurrent, concurrency-limited) ─────────
@@ -150,7 +181,7 @@ try {
     ['zero-chunks.qmd', 'needs one target chunk'],
     ['too-many.qmd', 'more than two executable chunks'],
     ['mixed.qmd', 'mixes engines'],
-    ['invalid-attribute.qmd', "attribute 'title' is not supported; only id, weight, and dimension attributes are allowed"],
+    ['invalid-attribute.qmd', "attribute 'title' is not supported"],
     ['executed-starter.qmd', 'starter chunk executed'],
     ['duplicate-id.qmd', "duplicate id 'same'"],
     ['unsupported-engine.qmd', "unsupported engine 'bash'"],
@@ -158,7 +189,7 @@ try {
     ['invalid-weight-sum.qmd', 'SVG weights must sum to 1.0'],
     ['invalid-dimension.qmd', "dimension 'plotcat-width' must be a positive finite number"],
     ['negative-weight.qmd', "weight 'svg-geometry' must be a finite non-negative number",
-      configuredFixture('', 'svg-geometry="-1" svg-text="2" svg-style="0" svg-frame="0"')],
+      configuredFixture('', 'svg-geometry="-1" svg-text="2" svg-style="0"')],
     ['negative-yaml-weight.qmd', "weight 'plotcat.weights.plotly.trace' must be a finite non-negative number",
       configuredFixture('plotcat:\n  weights:\n    plotly:\n      trace: -1\n      data: 2\n      style: 0\n      layout: 0')],
     ['infinite-weight.qmd', "weight 'plotly-data' must be a finite non-negative number",
@@ -169,6 +200,20 @@ try {
       configuredFixture('plotcat:\n  weights:\n    svg:\n      geometry: invalid')],
     ['invalid-yaml-dimension.qmd', "dimension 'plotcat.dimensions.width' must be a positive finite number",
       configuredFixture('plotcat:\n  dimensions:\n    width: 0')],
+    ['unknown-option.qmd', "unknown option 'plotcat.feedbak'",
+      configuredFixture('plotcat:\n  feedbak: true')],
+    ['unknown-weight-category.qmd', "unknown option 'plotcat.weights.sgv'",
+      configuredFixture('plotcat:\n  weights:\n    sgv:\n      text: 1')],
+    ['unknown-weight.qmd', "unknown option 'plotcat.weights.svg.geomtry'",
+      configuredFixture('plotcat:\n  weights:\n    svg:\n      geomtry: 1')],
+    ['unknown-dimension.qmd', "unknown option 'plotcat.dimensions.widht'",
+      configuredFixture('plotcat:\n  dimensions:\n    widht: 4')],
+    ['invalid-feedback.qmd', "'plotcat-feedback' must be true or false",
+      configuredFixture('', 'plotcat-feedback="yes"')],
+    ['unknown-div.qmd', "unsupported Div '.setpu'",
+      configuredFixture().replace(/^```\{r\}/m, '::: {.setpu}\n:::\n\n```{r}')],
+    ['hidden-code.qmd', 'set execute: echo: true',
+      readFixture('minimal.qmd').replace('format: live-html', 'format: live-revealjs')],
     ['infinite-dimension.qmd', "dimension 'plotcat-height' must be a positive finite number",
       configuredFixture('', 'plotcat-height="1e999"')]
   ];
@@ -181,7 +226,7 @@ try {
       writeFileSync(resolve(dir, fixture), source);
       writeFileSync(resolve(dir, '_quarto.yml'), 'format:\n  live-html:\n    toc: true\n');
 
-      const isInteractive = fixture !== 'wrong-format.qmd';
+      const isInteractive = !['wrong-format.qmd', 'hidden-code.qmd'].includes(fixture);
       const args = isInteractive ? ['render', fixture, '--to', 'live-html'] : ['render', fixture];
 
       const child = spawn(executable, args, { cwd: dir, shell: windows, stdio: ['ignore', 'pipe', 'pipe'] });

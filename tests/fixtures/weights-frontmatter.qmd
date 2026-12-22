@@ -8,7 +8,7 @@ plotcat:
     height: 6
   weights:
     svg:
-      geometry: 0.75
+      geometry: 0.9
       text: 0.1
       style: 0
 ---
