@@ -16,7 +16,7 @@
     "test:e2e": "playwright test"
   },
   "devDependencies": {
-    "playwright": "^1.66.0",
+    "playwright": "^1.66.1",
     "quarto-live": "github:r-wasm/quarto-live#v0.2.0"
   }
 }
